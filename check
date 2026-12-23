@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Run the exercises.
+#   ./check         run them in order and stop at the first one that isn't finished
+#   ./check 5       run only exercise 05
+#   ./check all     show a progress table for every exercise
+set -uo pipefail
+cd "$(dirname "$0")"
+
+if ! command -v java >/dev/null 2>&1; then
+  echo "java not found. Open a new terminal (or run: source ~/.bash_profile) and try again." >&2
+  exit 1
+fi
+
+files=(exercises/Ex[0-9][0-9]*.java)
+
+case "${1:-next}" in
+  next)
+    for f in "${files[@]}"; do
+      name=$(basename "$f" .java)
+      if out=$(java "$f" 2>&1); then
+        echo "  done  $name"
+      else
+        echo
+        echo "== $name =="
+        echo "$out"
+        echo
+        echo "Keep going in: $f"
+        exit 1
+      fi
+    done
+    echo
+    echo "Every exercise is complete!"
+    ;;
+  all)
+    done_count=0
+    for f in "${files[@]}"; do
+      name=$(basename "$f" .java)
+      summary=$(java "$f" 2>&1 | tail -1)
+      if [[ $summary == All* ]]; then
+        done_count=$((done_count + 1))
+        printf '  done  %-20s\n' "$name"
+      elif [[ $summary == *passed* ]]; then
+        printf '  ....  %-20s %s\n' "$name" "$summary"
+      else
+        printf '  ....  %-20s %s\n' "$name" "does not compile yet"
+      fi
+    done
+    echo
+    echo "$done_count/${#files[@]} exercises complete"
+    ;;
+  *)
+    n=$1
+    if [[ $n =~ ^[0-9]+$ ]]; then n=$(printf '%02d' "$((10#$n))"); fi
+    matches=(exercises/Ex"$n"*.java)
+    if [[ ! -e ${matches[0]} ]]; then
+      echo "No exercise matching '$1'. Try: ./check 1" >&2
+      exit 1
+    fi
+    java "${matches[0]}"
+    ;;
+esac
