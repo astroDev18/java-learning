@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Stopwatch</title>
+<style>
+html,body{margin:0;height:100%;background:#111;color:#eee;font-family:-apple-system,system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#w{text-align:center}
+#t{font-size:52px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15}
+#t.over{color:#ff9f43}
+button{font:inherit;font-size:14px;margin:4px;padding:6px 14px;border:0;border-radius:6px;background:#333;color:#eee;cursor:pointer}
+#float{background:#2f6fed;font-size:18px;padding:12px 22px;margin-top:24px}
+p{color:#aaa}
+</style></head><body>
+<div id="w"><div id="t">00:00</div><button id="r">Restart</button><button id="p">Pause</button></div>
+<button id="float">Float on top</button><p id="m"></p>
+<script>
+const $=i=>document.getElementById(i), w=$('w'), t=$('t'), r=$('r'), p=$('p'), f=$('float'), m=$('m');
+let start=Date.now(), held=0, on=true;
+const ms=()=>held+(on?Date.now()-start:0);
+function draw(){const s=Math.floor(ms()/1000),h=Math.floor(s/3600),z=n=>String(n).padStart(2,'0');
+  t.textContent=(h?h+':':'')+z(Math.floor(s/60)%60)+':'+z(s%60); t.className=s>=1200?'over':'';}
+r.onclick=()=>{held=0;start=Date.now();on=true;p.textContent='Pause';draw();};
+p.onclick=()=>{held=ms();start=Date.now();on=!on;p.textContent=on?'Pause':'Resume';draw();};
+setInterval(draw,250);
+f.onclick=async()=>{
+  if(!window.documentPictureInPicture){m.textContent='Open this file in Chrome to float it.';return;}
+  try{
+    const q=await documentPictureInPicture.requestWindow({width:240,height:130});
+    q.document.head.append(document.querySelector('style').cloneNode(true));
+    q.document.body.append(w); f.hidden=true; m.textContent='Floating. Keep this tab open.';
+    q.setInterval(draw,250);
+    q.addEventListener('pagehide',()=>{document.body.prepend(w);f.hidden=false;m.textContent='';});
+  }catch(e){m.textContent='Could not float: '+e.message;}
+};
+</script></body></html>

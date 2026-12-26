@@ -4,7 +4,7 @@ import java.util.List;
  * Exercise 13: Modern Java (records, enums, sealed types, pattern matching)
  *
  * Replace every `throw new UnsupportedOperationException("TODO");` with your own code.
- * Run the checks with  ./check 13  (or F5 in Neovim) until everything passes.
+ * Write your tests in main (hints are there), then run:  java -ea exercises/Ex13Modern.java
  *
  * Topics: records, compact constructors, enums with fields, sealed interfaces,
  *         switch with type patterns, record patterns and `when` guards
@@ -88,25 +88,45 @@ public class Ex13Modern {
     }
 
     public static void main(String[] args) {
-        Check.eq("Point(3, -4).manhattan()", 7, () -> new Point(3, -4).manhattan());
-        Check.eq("records get equals for free", true, () -> new Point(1, 2).equals(new Point(1, 2)));
-        Check.eq("records get toString for free", "Point[x=1, y=2]", () -> new Point(1, 2).toString());
-        Check.eq("Range(1, 5).contains(5)", true, () -> new Range(1, 5).contains(5));
-        Check.eq("Range(1, 5).contains(6)", false, () -> new Range(1, 5).contains(6));
-        Check.throwsEx("Range(5, 1) throws", IllegalArgumentException.class, () -> new Range(5, 1));
-        Check.eq("Coin.fromCents(10)", Coin.DIME, () -> Coin.fromCents(10));
-        Check.throwsEx("Coin.fromCents(3) throws", IllegalArgumentException.class, () -> Coin.fromCents(3));
-        Check.eq("total(QUARTER, QUARTER, DIME, PENNY)", 61,
-                () -> total(List.of(Coin.QUARTER, Coin.QUARTER, Coin.DIME, Coin.PENNY)));
-        Check.close("area(Circle(1))", Math.PI, () -> area(new Circle(1)));
-        Check.close("area(Square(3))", 9, () -> area(new Square(3)));
-        Check.close("area(Rect(2, 3))", 6, () -> area(new Rect(2, 3)));
-        Check.eq("describe(42)", "int 42", () -> describe(42));
-        Check.eq("describe(-5)", "negative int -5", () -> describe(-5));
-        Check.eq("describe(\"abc\")", "string of length 3", () -> describe("abc"));
-        Check.eq("describe(new Point(1, 2))", "point at (1, 2)", () -> describe(new Point(1, 2)));
-        Check.eq("describe(null)", "null", () -> describe(null));
-        Check.eq("describe(3.5)", "something else", () -> describe(3.5));
-        Check.done();
+        // Asserts are OFF unless you run with -ea. This stops you thinking tests passed when none ran.
+        boolean on = false;
+        assert on = true;
+        if (!on) throw new IllegalStateException("Asserts are off. Run: java -ea exercises/Ex13Modern.java");
+
+        // Write your own tests here with Java's built-in assert:
+        //   assert add(2, 3) == 5 : "2 + 3";                       int, long, char, boolean
+        //   assert name(1).equals("Ann") : name(1);                text, lists, maps, objects (not ==)
+        //   assert Math.abs(half(3) - 1.5) < 0.001 : half(3);      doubles
+        //   assert Arrays.equals(new int[] {1, 2}, firstTwo(a));   arrays (deepEquals for 2D)
+        //   try { parse("x"); assert false : "should have thrown"; }
+        //   catch (IllegalArgumentException e) { }                 exceptions
+        // Work out the expected answer yourself from the method's comment, not by running your code.
+        // Delete each "TEST" hint once you've covered it.
+        // Each "DATA" line shows normal input -> output, and how many tests you owe that method.
+        // Put the tests under it. The sample is only the easy case. The edge cases are yours to find.
+
+        // DATA manhattan [2 tests]: new Point(3, 4).manhattan() -> 7
+        // TEST Point.manhattan: include a negative coordinate. Why?
+        // TEST Point: records give you equals and toString for free. Write a test that shows it.
+
+        // DATA contains [4 tests]: new Range(1, 10).contains(5) -> true
+        // TEST Range.contains: both ends (the comment says inclusive), and just outside each end.
+        // TEST Range: min bigger than max should throw. What about min equal to max?
+
+        // DATA fromCents [2 tests]: 10 -> Coin.DIME
+        // TEST Coin.fromCents: a value that matches a coin, and one that doesn't.
+
+        // DATA total [2 tests]: List.of(Coin.DIME, Coin.PENNY) -> 11
+        // TEST total: several coins, including a repeat.
+        // TEST total: an empty list.
+
+        // DATA area [3 tests]: new Square(2.0) -> 4.0
+        // TEST area: one test per shape. For Rect, use different sides.
+
+        // DATA describe [6 tests]: "abc" -> "string of length 3"
+        // TEST describe: the comment lists six outcomes. One test each.
+        // TEST describe: which value sits on the border between "negative int" and "int"?
+
+        System.out.println("Ex13Modern: no assert failed.");
     }
 }

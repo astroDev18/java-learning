@@ -4,7 +4,7 @@ import java.util.List;
  * Exercise 08: Interfaces, inheritance and polymorphism
  *
  * Replace every `throw new UnsupportedOperationException("TODO");` with your own code.
- * Run the checks with  ./check 08  (or F5 in Neovim) until everything passes.
+ * Write your tests in main (hints are there), then run:  java -ea exercises/Ex08Inheritance.java
  *
  * Topics: interfaces, default methods, extends, super(...), abstract classes, @Override
  */
@@ -119,23 +119,50 @@ public class Ex08Inheritance {
     }
 
     public static void main(String[] args) {
-        Check.close("Circle(1).area()", Math.PI, () -> new Circle(1).area());
-        Check.close("Circle(2).perimeter()", 4 * Math.PI, () -> new Circle(2).perimeter());
-        Check.close("Rectangle(3, 4).area()", 12, () -> new Rectangle(3, 4).area());
-        Check.close("Rectangle(3, 4).perimeter()", 14, () -> new Rectangle(3, 4).perimeter());
-        Check.close("Square(5).area()", 25, () -> new Square(5).area());
-        Check.close("Square(5).perimeter()", 20, () -> new Square(5).perimeter());
-        Check.eq("Rectangle(3, 4).describe()", "Rectangle with area 12.00", () -> new Rectangle(3, 4).describe());
-        List<Shape> shapes = List.of(new Circle(1), new Rectangle(2, 3), new Square(4));
-        Check.close("totalArea(circle, rectangle, square)", Math.PI + 6 + 16, () -> totalArea(shapes));
-        Check.eq("largestPerimeter(...) is the Square", "Square",
-                () -> largestPerimeter(shapes).getClass().getSimpleName());
-        Check.eq("Dog(\"Rex\").speak()", "Rex says Woof", () -> new Dog("Rex").speak());
-        Check.eq("Cat(\"Tom\").speak()", "Tom says Meow", () -> new Cat("Tom").speak());
-        Check.eq("an Animal variable can hold a Cat", "Tom says Meow", () -> {
-            Animal a = new Cat("Tom");
-            return a.speak();
-        });
-        Check.done();
+        // Asserts are OFF unless you run with -ea. This stops you thinking tests passed when none ran.
+        boolean on = false;
+        assert on = true;
+        if (!on) throw new IllegalStateException("Asserts are off. Run: java -ea exercises/Ex08Inheritance.java");
+
+        // Write your own tests here with Java's built-in assert:
+        //   assert add(2, 3) == 5 : "2 + 3";                       int, long, char, boolean
+        //   assert name(1).equals("Ann") : name(1);                text, lists, maps, objects (not ==)
+        //   assert Math.abs(half(3) - 1.5) < 0.001 : half(3);      doubles
+        //   assert Arrays.equals(new int[] {1, 2}, firstTwo(a));   arrays (deepEquals for 2D)
+        //   try { parse("x"); assert false : "should have thrown"; }
+        //   catch (IllegalArgumentException e) { }                 exceptions
+        // Work out the expected answer yourself from the method's comment, not by running your code.
+        // Delete each "TEST" hint once you've covered it.
+        // Each "DATA" line shows normal input -> output, and how many tests you owe that method.
+        // Put the tests under it. The sample is only the easy case. The edge cases are yours to find.
+
+        // DATA Circle.area [1 test]: new Circle(1.0).area() -> about 3.1416
+        // DATA Circle.perimeter [1 test]: new Circle(1.0).perimeter() -> about 6.2832
+        // TEST Circle: area and perimeter. Choose a radius where the two answers differ (for radius 2 they're equal!).
+
+        // DATA Rectangle.area [1 test]: new Rectangle(2.0, 3.0).area() -> 6.0
+        // DATA Rectangle.perimeter [1 test]: new Rectangle(2.0, 3.0).perimeter() -> 10.0
+        // TEST Rectangle: area and perimeter with width and height different. Why different?
+
+        // DATA Square.area [1 test]: new Square(3.0).area() -> 9.0
+        // DATA Square.perimeter [1 test]: new Square(3.0).perimeter() -> 12.0
+        // TEST Square: area and perimeter. This tests what you pass to super(...).
+
+        // DATA describe [1 test]: new Rectangle(2.0, 3.0).describe() -> "Rectangle with area 6.00"
+        // TEST describe: the text for one shape. It uses getClass().getSimpleName(), so what name should appear?
+
+        // DATA totalArea [2 tests]: List.of(new Square(1.0), new Square(2.0)) -> 5.0
+        // TEST totalArea: a List<Shape> with different kinds of shape in it.
+        // TEST totalArea: an empty list.
+
+        // DATA largestPerimeter [1 test]: a List<Shape> -> one Shape from that list
+        // TEST largestPerimeter: put the winner somewhere other than first. Checking getClass().getSimpleName() is an easy way to compare.
+
+        // DATA speak [3 tests]: new Dog("Rex").speak() -> "Rex says Woof", and a Cat says Meow
+        // TEST Dog and Cat: what speak() returns for each.
+
+        // TEST Animal: store a Cat in a variable of type Animal. Whose sound() runs?
+
+        System.out.println("Ex08Inheritance: no assert failed.");
     }
 }

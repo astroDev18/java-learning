@@ -8,7 +8,7 @@ import java.util.function.Predicate;
  * Exercise 11: Generics
  *
  * Replace every `throw new UnsupportedOperationException("TODO");` with your own code.
- * Run the checks with  ./check 11  (or F5 in Neovim) until everything passes.
+ * Write your tests in main (hints are there), then run:  java -ea exercises/Ex11Generics.java
  *
  * Topics: generic classes <T>, generic methods, bounded types (T extends Comparable<T>)
  */
@@ -80,38 +80,48 @@ public class Ex11Generics {
     }
 
     public static void main(String[] args) {
-        Check.eq("push 1, 2, 3 then pop", 3, () -> {
-            Stack<Integer> s = new Stack<>();
-            s.push(1);
-            s.push(2);
-            s.push(3);
-            return s.pop();
-        });
-        Check.eq("peek doesn't remove (peek, size)", List.of(2, 2), () -> {
-            Stack<Integer> s = new Stack<>();
-            s.push(1);
-            s.push(2);
-            return List.of(s.peek(), s.size());
-        });
-        Check.eq("isEmpty before and after push", List.of(true, false), () -> {
-            Stack<String> s = new Stack<>();
-            boolean before = s.isEmpty();
-            s.push("x");
-            return List.of(before, s.isEmpty());
-        });
-        Check.throwsEx("pop on an empty stack", IllegalStateException.class, () -> new Stack<String>().pop());
-        Check.eq("Pair(\"a\", 1).swap()", List.of(1, "a"), () -> {
-            Pair<Integer, String> p = new Pair<>("a", 1).swap();
-            return List.of(p.first(), p.second());
-        });
-        Check.eq("maxOf([3, 9, 2])", 9, () -> maxOf(List.of(3, 9, 2)));
-        Check.eq("maxOf([pear, apple, zoo])", "zoo", () -> maxOf(List.of("pear", "apple", "zoo")));
-        Check.eq("repeat(\"ab\", 3)", List.of("ab", "ab", "ab"), () -> repeat("ab", 3));
-        Check.eq("repeat(1, 0)", List.of(), () -> repeat(1, 0));
-        Check.eq("invert({a=1, b=2})", Map.of(1, "a", 2, "b"), () -> invert(Map.of("a", 1, "b", 2)));
-        Check.eq("countIf([1..5], odd)", 3, () -> countIf(List.of(1, 2, 3, 4, 5), n -> n % 2 == 1));
-        Check.eq("countIf(words, longer than 3)", 2,
-                () -> countIf(List.of("a", "java", "is", "great"), w -> w.length() > 3));
-        Check.done();
+        // Asserts are OFF unless you run with -ea. This stops you thinking tests passed when none ran.
+        boolean on = false;
+        assert on = true;
+        if (!on) throw new IllegalStateException("Asserts are off. Run: java -ea exercises/Ex11Generics.java");
+
+        // Write your own tests here with Java's built-in assert:
+        //   assert add(2, 3) == 5 : "2 + 3";                       int, long, char, boolean
+        //   assert name(1).equals("Ann") : name(1);                text, lists, maps, objects (not ==)
+        //   assert Math.abs(half(3) - 1.5) < 0.001 : half(3);      doubles
+        //   assert Arrays.equals(new int[] {1, 2}, firstTwo(a));   arrays (deepEquals for 2D)
+        //   try { parse("x"); assert false : "should have thrown"; }
+        //   catch (IllegalArgumentException e) { }                 exceptions
+        // Work out the expected answer yourself from the method's comment, not by running your code.
+        // Delete each "TEST" hint once you've covered it.
+        // Each "DATA" line shows normal input -> output, and how many tests you owe that method.
+        // Put the tests under it. The sample is only the easy case. The edge cases are yours to find.
+
+        // DATA pop [2 tests]: push "a", push "b", pop() -> "b"
+        // TEST Stack: push a few items and pop one. Which should come out?
+        // DATA peek [2 tests]: push "a", peek() -> "a"
+        // TEST Stack.peek: how can you show that peek does NOT remove the item?
+        // DATA isEmpty [3 tests]: new Stack<String>().isEmpty() -> true
+        // TEST Stack.isEmpty: before a push, after a push, and after popping everything.
+        // TEST Stack: pop and peek on an empty stack (should throw).
+
+        // DATA swap [1 test]: new Pair<>("a", 1).swap() -> first 1, second "a"
+        // TEST Pair.swap: use two different types, and check both values.
+
+        // DATA maxOf [3 tests]: List.of(3, 9, 4) -> 9
+        // TEST maxOf: a list of Integers, and a list of Strings. What does "largest" mean for a String?
+        // TEST maxOf: a list whose largest item comes first, and one with only a single item.
+
+        // DATA repeat [2 tests]: ("hi", 3) -> List.of("hi", "hi", "hi")
+        // TEST repeat: a few copies, and zero copies.
+
+        // DATA invert [1 test]: Map.of("a", 1, "b", 2) -> Map.of(1, "a", 2, "b")
+        // TEST invert: a small map. Can you make the expected value with Map.of?
+
+        // DATA countIf [2 tests]: (List.of(1, 2, 3, 4), n -> n > 2) -> 2
+        // TEST countIf: a list and a lambda test, such as n -> n > 2
+        // TEST countIf: a test that nothing passes.
+
+        System.out.println("Ex11Generics: no assert failed.");
     }
 }

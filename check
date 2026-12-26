@@ -1,52 +1,84 @@
 #!/usr/bin/env bash
-# Run the exercises.
-#   ./check         run them in order and stop at the first one that isn't finished
-#   ./check 5       run only exercise 05
+# Optional progress report. You don't need this to run your tests; do that with:
+#   java -ea exercises/Ex01Basics.java
+#
+#   ./check         stop at the first exercise that isn't finished
+#   ./check 5       report on exercise 05
 #   ./check all     show a progress table for every exercise
+# An exercise is finished when no assert fails, there are enough asserts under each DATA line,
+# and no TEST hints or TODO stubs are left.
 set -uo pipefail
 cd "$(dirname "$0")"
 
-if ! command -v java >/dev/null 2>&1; then
-  echo "java not found. Open a new terminal (or run: source ~/.bash_profile) and try again." >&2
+if ! java -version >/dev/null 2>&1; then
+  echo "java not found. Open a new terminal and try again." >&2
   exit 1
 fi
 
 files=(exercises/Ex[0-9][0-9]*.java)
 
+hints() { grep -cE '^[[:space:]]*// TEST ' "$1"; }
+stubs() { grep -cE '^[[:space:]]*throw new UnsupportedOperationException\("TODO"\)' "$1"; }
+
+# Print "name: have of need" for each DATA line with too few asserts under it.
+# DATA lines right next to each other share the asserts below them.
+owed() {
+  awk '
+    function report() { if (names != "" && have < need) print "  " names ": " have " of " need }
+    /^[[:space:]]*\/\/ DATA / {
+      if (!together) { report(); names = ""; need = have = 0 }
+      line = $0; sub(/^[[:space:]]*\/\/ DATA /, "", line)
+      name = line; sub(/ .*/, "", name)
+      sub(/^[^[]*\[/, "", line)
+      names = (names == "" ? name : names " + " name); need += line + 0
+      together = 1; next
+    }
+    { together = 0; gsub(/\047"\047/, ""); gsub(/"([^"\\]|\\.)*"/, ""); sub(/\/\/.*/, "") }
+    names != "" { have += gsub(/(^|[^A-Za-z0-9_])assert[[:space:](]/, "") }
+    END { report() }
+  ' "$1"
+}
+
+run() {
+  local status=0 h s o
+  java -ea "$1" 2>&1 || status=1
+  h=$(hints "$1") s=$(stubs "$1") o=$(owed "$1")
+  if [[ -n $o ]]; then
+    printf '\nTests you still owe:\n%s\n' "$o"
+    status=1
+  fi
+  if ((h + s > 0)); then
+    echo "Left to do: $h test hints, $s methods to write"
+    status=1
+  fi
+  return $status
+}
+
 case "${1:-next}" in
   next)
     for f in "${files[@]}"; do
       name=$(basename "$f" .java)
-      if out=$(java "$f" 2>&1); then
+      if out=$(run "$f"); then
         echo "  done  $name"
       else
-        echo
-        echo "== $name =="
-        echo "$out"
-        echo
-        echo "Keep going in: $f"
+        printf '\n== %s ==\n%s\n\nKeep going in: %s\n' "$name" "$out" "$f"
         exit 1
       fi
     done
-    echo
-    echo "Every exercise is complete!"
+    printf '\nEvery exercise is complete!\n'
     ;;
   all)
     done_count=0
     for f in "${files[@]}"; do
       name=$(basename "$f" .java)
-      summary=$(java "$f" 2>&1 | tail -1)
-      if [[ $summary == All* ]]; then
+      if run "$f" >/dev/null; then
         done_count=$((done_count + 1))
-        printf '  done  %-20s\n' "$name"
-      elif [[ $summary == *passed* ]]; then
-        printf '  ....  %-20s %s\n' "$name" "$summary"
+        printf '  done  %s\n' "$name"
       else
-        printf '  ....  %-20s %s\n' "$name" "does not compile yet"
+        printf '  ....  %-20s %2d hints, %2d methods left\n' "$name" "$(hints "$f")" "$(stubs "$f")"
       fi
     done
-    echo
-    echo "$done_count/${#files[@]} exercises complete"
+    printf '\n%d/%d exercises complete\n' "$done_count" "${#files[@]}"
     ;;
   *)
     n=$1
@@ -56,6 +88,6 @@ case "${1:-next}" in
       echo "No exercise matching '$1'. Try: ./check 1" >&2
       exit 1
     fi
-    java "${matches[0]}"
+    run "${matches[0]}"
     ;;
 esac

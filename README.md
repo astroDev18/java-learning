@@ -1,26 +1,36 @@
 # Java learning exercises
 
 13 exercises that build on each other, from variables up to records and pattern
-matching. Each file has methods for you to write and checks that test them.
+matching. Each file has methods for you to write, and hints for the tests you'll write to check them.
 
 ## How it works
 
-1. Run `./check`. It finds the first exercise that isn't finished and shows its checks:
-   - `PASS`: done
-   - `FAIL`: your code runs but gives the wrong answer (the expected value is shown)
-   - `TODO`: still has `throw new UnsupportedOperationException("TODO");`
-2. Open that file, read the comment above each method, and replace the `TODO` line with your code.
-3. Run the checks again until the file prints `All N checks passed`, then run `./check` for the next one.
+You write both the methods and the tests.
 
-Other commands:
+1. Open an exercise and read the comment above a method. That comment is the spec.
+2. In `main`, the `// DATA` line shows normal input and output, and how many tests you owe.
+3. Turn each `// TEST` hint into one or more `assert` lines under it, then delete the hint.
+4. Run it with asserts turned on:
 
 ```
-./check 4      run just exercise 04
-./check all    progress table for every exercise
-java exercises/Ex04Loops.java    what ./check runs under the hood
+java -ea exercises/Ex01Basics.java
 ```
 
-Don't edit the `main` method or `Check.java`. The `main` method holds the tests.
+Without `-ea`, Java skips every `assert`, so broken code looks fine. The first lines of `main`
+stop the program if you forget.
+
+It stops at the first problem:
+   - `AssertionError`: the answer wasn't what your test expected. The code or the test could be wrong!
+   - `UnsupportedOperationException: TODO`: the method isn't written yet
+   - `no assert failed`: it got to the end
+
+`./check` is optional. It counts what's left: `./check`, `./check 4` or `./check all`.
+
+Finished an exercise? Compare with the original tests, which are still on `main`:
+
+```
+git show main:exercises/Ex02Strings.java
+```
 
 ## The exercises
 
@@ -30,7 +40,7 @@ Don't edit the `main` method or `Check.java`. The `main` method holds the tests.
 | 02 | Ex02Strings | `charAt`, `substring`, `indexOf`, `StringBuilder`, `equals` vs `==` |
 | 03 | Ex03Conditionals | if/else, boolean logic, switch expressions, throwing exceptions |
 | 04 | Ex04Loops | for, while, nested loops, `long` |
-| 05 | Ex05Arrays | indexing, copying vs changing in place, 2D arrays |
+| 05 | Ex05Arrays | indexing, copying vs changing in place, 2D arrays, fixed size vs `ArrayList` |
 | 06 | Ex06Recursion | base cases, recursive helpers, binary search |
 | 07 | Ex07Classes | fields, constructors, encapsulation, `toString`, `equals`/`hashCode` |
 | 08 | Ex08Inheritance | interfaces, default methods, `extends`, `super`, abstract classes |
@@ -45,14 +55,14 @@ Don't edit the `main` method or `Check.java`. The `main` method holds the tests.
 Open the project from its folder so the Java language server finds it:
 
 ```
-cd ~/java-learning && nvim exercises/Ex01Basics.java
+cd ~/Documents/java-learning && nvim exercises/Ex01Basics.java
 ```
 
 The first time, the language server takes about 30 seconds to start. After that:
 
 | Key | Action |
 |-----|--------|
-| `F5` | Run the current exercise in a split |
+| `F5` or `Space r` | Save and run the current exercise in a split |
 | `K` | Docs for the thing under the cursor (try it on `String`) |
 | `gd` | Go to definition |
 | `grr` | Find references |
@@ -67,8 +77,8 @@ Red underlines are compile errors, shown before you even run the file.
 
 ## When you're stuck
 
-- Read the error. `FAIL` shows the expected and actual values; compile errors show the line number.
-- Add `System.out.println(...)` inside your method; the output appears above the checks.
+- Read the error. `AssertionError` shows the line and the message you wrote after the `:`; compile errors show the line number.
+- Add `System.out.println(...)` inside your method; it prints before the assert that fails.
 - Press `K` on a method name like `substring` to read its documentation.
 - Commit when an exercise passes, so you can always go back:
   `git add -A && git commit -m "Finish exercise 03"`
