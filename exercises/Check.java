@@ -70,6 +70,10 @@ public final class Check {
     public static void done() {
         int total = passed + failed + todo;
         System.out.println();
+        if (total == 0) {
+            System.out.println("No tests written yet. Add some in main.");
+            System.exit(1);
+        }
         if (failed == 0 && todo == 0) {
             System.out.println("All " + total + " checks passed. Nice work!");
             System.exit(0);
