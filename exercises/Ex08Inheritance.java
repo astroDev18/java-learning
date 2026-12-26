@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 /*
@@ -30,12 +31,12 @@ public class Ex08Inheritance {
 
         @Override
         public double area() {
-            throw new UnsupportedOperationException("TODO");
+            return Math.PI * radius * radius;
         }
-
+    
         @Override
         public double perimeter() {
-            throw new UnsupportedOperationException("TODO");
+            return 2*Math.PI*radius;
         }
     }
 
@@ -50,30 +51,42 @@ public class Ex08Inheritance {
 
         @Override
         public double area() {
-            throw new UnsupportedOperationException("TODO");
+            return width*height;
         }
 
         @Override
         public double perimeter() {
-            throw new UnsupportedOperationException("TODO");
+            return (width * 2) + (height * 2);
         }
     }
 
     /** A Square IS a Rectangle whose sides are equal. It inherits area() and perimeter(). */
     static class Square extends Rectangle {
         Square(double side) {
-            super(0, 0); // TODO: pass the right values to Rectangle's constructor
+            super(side,side); // TODO: pass the right values to Rectangle's constructor
         }
     }
 
     /** Add up the areas. Polymorphism: call area() and each shape runs its own version. */
     static double totalArea(List<Shape> shapes) {
-        throw new UnsupportedOperationException("TODO");
+        double total = 0;
+        
+        for (Shape s : shapes) {    
+            total += s.area();
+        }
+        return total;
     }
 
     /** The shape with the largest perimeter. You can assume the list isn't empty. */
     static Shape largestPerimeter(List<Shape> shapes) {
-        throw new UnsupportedOperationException("TODO");
+        Shape biggest = shapes.get(0);
+
+        for (Shape s : shapes) {
+            if (s.perimeter() > biggest.perimeter()) {
+                biggest = s;
+            };
+        }
+        return biggest;
     }
 
     /** An abstract class can't be created directly. Subclasses must implement sound(). */
@@ -137,27 +150,54 @@ public class Ex08Inheritance {
         // Put the tests under it. The sample is only the easy case. The edge cases are yours to find.
 
         // DATA Circle.area [1 test]: new Circle(1.0).area() -> about 3.1416
+        double test = new Circle(1.0).area();
+        assert Math.abs(test-Math.PI) < 0.001 : "Expected 3.1416, got " + test;
         // DATA Circle.perimeter [1 test]: new Circle(1.0).perimeter() -> about 6.2832
+        double test1 = new Circle(1.0).perimeter();
+        assert Math.abs(test1-6.2832) < 0.001 : "Expected, got " + test1;
         // TEST Circle: area and perimeter. Choose a radius where the two answers differ (for radius 2 they're equal!).
-
+        
         // DATA Rectangle.area [1 test]: new Rectangle(2.0, 3.0).area() -> 6.0
+        double test2 = new Rectangle(2.0, 3.0).area();
+        assert Math.abs(test2-6.0) < 0.001 : "Expected 6.0, got " + test2;
         // DATA Rectangle.perimeter [1 test]: new Rectangle(2.0, 3.0).perimeter() -> 10.0
+        double test3 = new Rectangle(2.0, 3.0).perimeter();
+        assert Math.abs(test3-10.0) < 0.001 : "Expected 10.0, got " + test3;
         // TEST Rectangle: area and perimeter with width and height different. Why different?
+        
+        double test4 = new Rectangle(1.0, 2.0).area();
+        assert Math.abs(test4-2.0) < 0.001 : "Expected 2.0, got " + test4;
+        
 
         // DATA Square.area [1 test]: new Square(3.0).area() -> 9.0
         // DATA Square.perimeter [1 test]: new Square(3.0).perimeter() -> 12.0
         // TEST Square: area and perimeter. This tests what you pass to super(...).
+        double test5 = new Square(3.0).area();
+        assert Math.abs(test5-9.0) < 0.001 : "Expected 9.0, got " + test5;
+        
+        double test6 = new Square(3.0).perimeter();
+        assert Math.abs(test6-12.0) < 0.001 : "Expected 12.0, got " + test6;
+
 
         // DATA describe [1 test]: new Rectangle(2.0, 3.0).describe() -> "Rectangle with area 6.00"
-        // TEST describe: the text for one shape. It uses getClass().getSimpleName(), so what name should appear?
+        String test7 = new Rectangle(2.0,3.0).describe();
+        assert test7.equals("Rectangle with area 6.00") : "Expected Rectangle with area 6.00, got " + test7;
 
+        // TEST describe: the text for one shape. It uses getClass().getSimpleName(), so what name should appear?
         // DATA totalArea [2 tests]: List.of(new Square(1.0), new Square(2.0)) -> 5.0
+        List<Shape> results = List.of(new Square(1.0), new Square(2.0));
+        
         // TEST totalArea: a List<Shape> with different kinds of shape in it.
         // TEST totalArea: an empty list.
-
+        double test8 = totalArea(results);
+        assert Math.abs(test8-5.0) < 0.001 : "Expected 5.0, got " + test8;
         // DATA largestPerimeter [1 test]: a List<Shape> -> one Shape from that list
         // TEST largestPerimeter: put the winner somewhere other than first. Checking getClass().getSimpleName() is an easy way to compare.
+        
+        List<Shape> shapes2 = List.of(new Square(1.0),new Rectangle(2.0, 5.0));
+        Shape test9 = largestPerimeter(shapes2);
 
+        assert Math.abs(test9.perimeter() - 14.0) < 0.001;
         // DATA speak [3 tests]: new Dog("Rex").speak() -> "Rex says Woof", and a Cat says Meow
         // TEST Dog and Cat: what speak() returns for each.
 
