@@ -105,7 +105,7 @@ public class Ex08Inheritance {
 
         /** e.g. "Rex says Woof" */
         String speak() {
-            throw new UnsupportedOperationException("TODO");
+           return name() + " says " + sound(); 
         }
     }
 
@@ -116,7 +116,7 @@ public class Ex08Inheritance {
 
         @Override
         String sound() {
-            throw new UnsupportedOperationException("TODO");
+            return "Woof";
         }
     }
 
@@ -127,7 +127,7 @@ public class Ex08Inheritance {
 
         @Override
         String sound() {
-            throw new UnsupportedOperationException("TODO");
+             return "Meow";
         }
     }
 
@@ -199,10 +199,13 @@ public class Ex08Inheritance {
 
         assert Math.abs(test9.perimeter() - 14.0) < 0.001;
         // DATA speak [3 tests]: new Dog("Rex").speak() -> "Rex says Woof", and a Cat says Meow
+        
         // TEST Dog and Cat: what speak() returns for each.
-
+         String test10 = new Dog("Rex").speak(); 
+         assert test10.equals("Rex says Woof") : "Expected Rex says Woof, got " + test10;
         // TEST Animal: store a Cat in a variable of type Animal. Whose sound() runs?
-
+        String test11 = new Cat("Ferret").speak();
+        assert test11.equals("Ferret says Meow");   
         System.out.println("Ex08Inheritance: no assert failed.");
     }
 }

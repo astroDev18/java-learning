@@ -24,30 +24,73 @@ public class Ex09Collections {
      * Hint: text.toLowerCase().split("[^a-z]+"), and map.merge(word, 1, Integer::sum) or getOrDefault.
      */
     static Map<String, Integer> wordCounts(String text) {
-        throw new UnsupportedOperationException("TODO");
+        String[]  words = text.toLowerCase().split("[^a-z]+");
+
+        HashMap<String, Integer> lookup = new HashMap<>();
+
+        for (int i = 0; i<words.length;i++) {
+           lookup.put(words[i],lookup.getOrDefault(words[i], 0)+1);
+        }
+        return lookup;
+
     }
 
     /** Remove duplicates and sort: [3, 1, 3, 2] -> [1, 2, 3]. Hint: TreeSet keeps things sorted. */
     static List<Integer> uniqueSorted(List<Integer> nums) {
-        throw new UnsupportedOperationException("TODO");
+        Set<Integer> memory = new TreeSet<>(nums);
+
+       List<Integer> result = new ArrayList<>(memory); 
+
+       return result;
     }
 
     /** The first character that appears a second time, or null if none: "abcbad" -> 'b'. Hint: a HashSet of seen characters. */
     static Character firstRepeated(String s) {
-        throw new UnsupportedOperationException("TODO");
+        HashSet<Character> mem = new HashSet<>();
+
+        String res = s.replaceAll("[^a-z A-Z]+", "");
+        for (int i = 0; i<res.length(); i++) {
+            
+            if (mem.contains(res.charAt(i))) {
+                return res.charAt(i);
+            }
+            mem.add(res.charAt(i));
+        }
+        return null;
     }
 
     /** Group words by length, keeping their order: ["hi", "yes", "no", "cat"] -> {2=[hi, no], 3=[yes, cat]} */
     static Map<Integer, List<String>> groupByLength(List<String> words) {
-        throw new UnsupportedOperationException("TODO");
-    }
+        HashMap<Integer, List<String>> group = new HashMap<>();
+            for (String w : words) {
+               List<String> r = group.getOrDefault(w.length(), new ArrayList<>());
+               r.add(w);
+               group.put(w.length(), r);
+            }
+            System.out.println(group);
+            return group;
+        }
 
     /**
      * Are the brackets balanced? "([]{})" -> true, "([)]" -> false, "((" -> false. Ignore other characters.
      * Hint: Deque<Character> stack = new ArrayDeque<>(); push openers, pop and compare on closers.
      */
     static boolean isBalanced(String s) {
-        throw new UnsupportedOperationException("TODO");
+        String open = "([{";
+        Deque<Character> stack = new ArrayDeque<>();
+
+
+        for (int i = 0; i < s.length(); i++) {
+            
+           if (open.indexOf(s.charAt(i)) != -1) {
+                stack.push(s.charAt(i));    
+           } else {
+            if (s.charAt(i) != stack.pop()) {
+                return false;
+            }
+           }
+       }
+       return false;
     }
 
     /**
@@ -77,24 +120,44 @@ public class Ex09Collections {
         // Put the tests under it. The sample is only the easy case. The edge cases are yours to find.
 
         // DATA wordCounts [3 tests]: "red blue red" -> Map.of("red", 2, "blue", 1)
+        String data = "red blue red";
+        Map<String, Integer> words = wordCounts(data);
+
+        assert words.equals(Map.of("red", 2, "blue", 1)) : "Expected red: 2, blue: 1, got " + words;
         // TEST wordCounts: a sentence with a repeated word. Compare with Map.of("word", 2, "other", 1)
         // TEST wordCounts: the same word in different cases and next to punctuation.
         // TEST wordCounts: an empty string, and text that STARTS with punctuation. Look at what split returns for these.
 
         // DATA uniqueSorted [1 test]: List.of(3, 1, 3, 2) -> List.of(1, 2, 3)
-        // TEST uniqueSorted: a list with duplicates that is also out of order.
+        List<Integer> nums = List.of(3,1,3,2);
 
+        List<Integer> sorted = uniqueSorted(nums);
+
+        assert sorted.equals(List.of(1,2,3)) : "Expected 1,2,3, got " + sorted;
+        // TEST uniqueSorted: a list with duplicates that is also out of order.
+        List<Integer> nums2 = List.of(3,2,1,3);
+
+        List<Integer> sorted2 = uniqueSorted(nums2);
+        assert sorted2.equals(List.of(1,2,3)) : "Expected 1,2,3 got " + sorted2;
         // DATA firstRepeated [2 tests]: "abcbad" -> 'b'
         // TEST firstRepeated: a string where two letters repeat. Which one comes second soonest?
         // TEST firstRepeated: no repeats at all.
-
+        String letters = "abcbad";
+        Character result5 = firstRepeated(letters);
+        assert result5 == 'b' : "Expected b got " + result5;
         // DATA groupByLength [1 test]: List.of("hi", "yes", "no") -> Map.of(2, List.of("hi", "no"), 3, List.of("yes"))
         // TEST groupByLength: at least two words of the same length, to check that order is kept.
+        //
 
+        Map<Integer,List<String>> f = groupByLength(List.of("hi", "yes","no"));
+        assert f.equals(Map.of(2, List.of("hi","no"),3, List.of("yes")));
         // DATA isBalanced [4 tests]: "([]{})" -> true
         // TEST isBalanced: nested brackets of different kinds, and brackets mixed with other characters.
         // TEST isBalanced: three different ways to fail: wrong order, never closed, and closed without being opened.
+        String b = "{([}(]]";
+        boolean r = isBalanced(b);
 
+        assert r == false : "Expected false, got " + r;
         // DATA twoSum [3 tests]: (new int[] {2, 7, 11, 15}, 9) -> List.of(0, 1)
         // TEST twoSum: a pair that isn't at the start of the array.
         // TEST twoSum: a case where using the same element twice would give a wrong answer.
