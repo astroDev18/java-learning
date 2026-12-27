@@ -78,19 +78,26 @@ public class Ex09Collections {
     static boolean isBalanced(String s) {
         String open = "([{";
         Deque<Character> stack = new ArrayDeque<>();
-
+        Map<Character, Character> mem = Map.of('}','{',']','[', ')','(');
 
         for (int i = 0; i < s.length(); i++) {
             
            if (open.indexOf(s.charAt(i)) != -1) {
                 stack.push(s.charAt(i));    
            } else {
-            if (s.charAt(i) != stack.pop()) {
+               if (stack.isEmpty()) {
+                  return false;
+               }
+            if (mem.get(s.charAt(i)) != stack.pop()) {
                 return false;
-            }
-           }
+            
+           }}
        }
-       return false;
+       if (stack.isEmpty()) {
+           return true;
+       } else {
+        return false;
+       }
     }
 
     /**
@@ -98,7 +105,17 @@ public class Ex09Collections {
      * Try it with two nested loops first, then in ONE pass using a HashMap of value -> index.
      */
     static List<Integer> twoSum(int[] nums, int target) {
-        throw new UnsupportedOperationException("TODO");
+        HashMap<Integer, Integer> mem = new HashMap<>();
+
+        for (int i = 0; i < nums.length; i++) {
+              int dif = target - nums[i];
+              if (mem.containsKey(nums[i])) {
+                return List.of(i, mem.get(nums[i]));
+              }
+             mem.put(dif, i); 
+        }
+
+        return List.of();
     }
 
     public static void main(String[] args) {
@@ -158,10 +175,24 @@ public class Ex09Collections {
         boolean r = isBalanced(b);
 
         assert r == false : "Expected false, got " + r;
+        
+        
+        String b1 = "{([])}";
+        boolean r2 = isBalanced(b1);
+
+        assert r2 == true : "Expected true, got " + r2;
+
+        String b2 = "}";
+        boolean r3 = isBalanced(b2);
+
+        assert r3 == false : "Expected true, got " + r3;
         // DATA twoSum [3 tests]: (new int[] {2, 7, 11, 15}, 9) -> List.of(0, 1)
         // TEST twoSum: a pair that isn't at the start of the array.
         // TEST twoSum: a case where using the same element twice would give a wrong answer.
         // TEST twoSum: no pair exists.
+        int[] nums3 = {3,3};
+        List<Integer> res = twoSum(nums3, 6);
+        assert res.equals(List.of(1,0)) : "Expected 1,0, got " + res;
 
         System.out.println("Ex09Collections: no assert failed.");
     }
